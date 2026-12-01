@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}{{ supplier.name }}{% endblock %}
+{% block page_title %}Supplier: {{ supplier.name }}{% endblock %}
+{% block header_actions %}
+  <a href="{{ url_for('suppliers.edit', id=supplier.id) }}" class="btn btn-outline">Edit</a>
+  <a href="{{ url_for('suppliers.index') }}" class="btn btn-outline">Back</a>
+{% endblock %}
+
+{% block content %}
+<div class="detail-grid">
+  <div class="card">
+    <div class="card-header"><h3>Contact Information</h3></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>Name</dt><dd>{{ supplier.name }}</dd>
+        <dt>Contact Person</dt><dd>{{ supplier.contact_person or '—' }}</dd>
+        <dt>Phone</dt><dd>{{ supplier.phone or '—' }}</dd>
+        <dt>Email</dt><dd>{{ supplier.email or '—' }}</dd>
+        <dt>Address</dt><dd>{{ supplier.address or '—' }}</dd>
+        <dt>Member Since</dt><dd>{{ supplier.created_at.strftime('%B %d, %Y') }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>Purchase History</h3>
+      <a href="{{ url_for('purchases.new') }}" class="btn btn-sm btn-primary">+ New Purchase</a>
+    </div>
+    <div class="card-body p0">
+      {% if purchases %}
+      <table class="table">
+        <thead>
+          <tr><th>ID</th><th>Reference</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for p in purchases %}
+          <tr>
+            <td class="text-muted">#{{ p.id }}</td>
+            <td>{{ p.reference_number or '—' }}</td>
+            <td>{{ p.order_date.strftime('%Y-%m-%d') }}</td>
+            <td>${{ '%.2f'|format(p.total_cost) }}</td>
+            <td>
+              <span class="badge {% if p.status == 'received' %}badge-success{% else %}badge-warning{% endif %}">
+                {{ p.status|capitalize }}
+              </span>
+            </td>
+            <td><a href="{{ url_for('purchases.detail', id=p.id) }}" class="btn btn-sm btn-outline">View</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <div class="empty-state-sm">No purchases yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

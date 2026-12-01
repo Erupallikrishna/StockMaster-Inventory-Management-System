@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block title %}New Sale{% endblock %}
+{% block page_title %}New Sale{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <form method="POST" id="saleForm" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="notes">Notes</label>
+        <textarea id="notes" name="notes" class="form-control" rows="2"></textarea>
+      </div>
+
+      <!-- Line Items -->
+      <div class="line-items-section">
+        <div class="line-items-header">
+          <h4>Sale Items</h4>
+          <button type="button" class="btn btn-sm btn-outline" id="addItemBtn">+ Add Item</button>
+        </div>
+        <div class="line-items-table-wrap">
+          <table class="table line-items-table" id="itemsTable">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Available</th>
+                <th>Quantity</th>
+                <th>Unit Price ($)</th>
+                <th>Subtotal</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4" class="text-right"><strong>Total:</strong></td>
+                <td><strong id="grandTotal">$0.00</strong></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success">Confirm Sale</button>
+        <a href="{{ url_for('sales.index') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+var PRODUCTS = [
+  {% for p in products %}
+  { id: {{ p.id }}, name: {{ p.name | tojson }}, price: {{ p.selling_price }}, stock: {{ p.quantity_in_stock }}, unit: {{ p.unit | tojson }} }{% if not loop.last %},{% endif %}
+  {% endfor %}
+];
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  var rowCount = 0;
+
+  function addRow() {
+    var tbody = document.getElementById('itemsBody');
+    var idx = rowCount++;
+    var opts = PRODUCTS.map(function(p) {
+      return '<option value="' + p.id + '" data-price="' + p.price + '" data-stock="' + p.stock + '">' +
+             p.name + ' (' + p.stock + ' ' + p.unit + ')</option>';
+    }).join('');
+
+    var tr = document.createElement('tr');
+    tr.className = 'item-row';
+    tr.dataset.idx = idx;
+    tr.innerHTML =
+      '<td><select name="product_id_' + idx + '" class="form-control product-select" required>' +
+        '<option value="">— Select Product —</option>' + opts +
+      '</select></td>' +
+      '<td class="avail-cell text-muted">—</td>' +
+      '<td><input type="number" name="quantity_' + idx + '" class="form-control qty-input" value="1" min="1" required></td>' +
+      '<td><input type="number" name="unit_price_' + idx + '" class="form-control price-input" value="0.00" min="0" step="0.01" required></td>' +
+      '<td class="subtotal-cell">$0.00</td>' +
+      '<td><button type="button" class="btn btn-sm btn-danger remove-row">✕</button></td>';
+    tbody.appendChild(tr);
+    bindRowEvents(tr);
+    updateTotal();
+  }
+
+  function bindRowEvents(tr) {
+    var sel = tr.querySelector('.product-select');
+    var qty = tr.querySelector('.qty-input');
+    var price = tr.querySelector('.price-input');
+
+    sel.addEventListener('change', function() {
+      var opt = sel.options[sel.selectedIndex];
+      if (opt && opt.dataset.price) {
+        price.value = parseFloat(opt.dataset.price).toFixed(2);
+        tr.querySelector('.avail-cell').textContent = opt.dataset.stock || '—';
+      } else {
+        tr.querySelector('.avail-cell').textContent = '—';
+      }
+      updateRow(tr);
+    });
+    qty.addEventListener('input', function() { updateRow(tr); });
+    price.addEventListener('input', function() { updateRow(tr); });
+
+    tr.querySelector('.remove-row').addEventListener('click', function() {
+      tr.remove();
+      updateTotal();
+    });
+  }
+
+  function updateRow(tr) {
+    var qty = parseFloat(tr.querySelector('.qty-input').value) || 0;
+    var price = parseFloat(tr.querySelector('.price-input').value) || 0;
+    tr.querySelector('.subtotal-cell').textContent = '$' + (qty * price).toFixed(2);
+    updateTotal();
+  }
+
+  function updateTotal() {
+    var total = 0;
+    document.querySelectorAll('.item-row').forEach(function(tr) {
+      var qty = parseFloat(tr.querySelector('.qty-input').value) || 0;
+      var price = parseFloat(tr.querySelector('.price-input').value) || 0;
+      total += qty * price;
+    });
+    document.getElementById('grandTotal').textContent = '$' + total.toFixed(2);
+  }
+
+  document.getElementById('addItemBtn').addEventListener('click', addRow);
+
+  document.getElementById('saleForm').addEventListener('submit', function(e) {
+    var rows = document.querySelectorAll('.item-row');
+    if (rows.length === 0) {
+      e.preventDefault();
+      alert('Please add at least one item.');
+    }
+  });
+
+  addRow();
+})();
+</script>
+{% endblock %}

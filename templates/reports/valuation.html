@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Inventory Valuation{% endblock %}
+{% block page_title %}Inventory Valuation Report{% endblock %}
+{% block header_actions %}
+  <a href="{{ url_for('reports.valuation', export='csv') }}" class="btn btn-outline">Export CSV</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3>Inventory Valuation</h3>
+    <div class="kpi-mini">Total Value: <strong>${{ '%.2f'|format(grand_total) }}</strong></div>
+  </div>
+  <div class="card-body p0">
+    {% if products %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>SKU</th>
+          <th>Quantity</th>
+          <th>Cost Price</th>
+          <th>Total Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td><strong>{{ p.name }}</strong></td>
+          <td><code>{{ p.sku }}</code></td>
+          <td>{{ p.quantity_in_stock }} {{ p.unit }}</td>
+          <td>${{ '%.2f'|format(p.cost_price) }}</td>
+          <td>${{ '%.2f'|format(p.inventory_value) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" class="text-right"><strong>Grand Total Value:</strong></td>
+          <td><strong>${{ '%.2f'|format(grand_total) }}</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+    {% else %}
+      <div class="empty-state"><p>No active products found.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

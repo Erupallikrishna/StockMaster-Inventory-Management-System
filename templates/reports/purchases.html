@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Purchase Report{% endblock %}
+{% block page_title %}Purchase Report{% endblock %}
+
+{% block content %}
+<div class="card filter-bar">
+  <form method="GET" class="filter-form">
+    <label class="form-label">From</label>
+    <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+    <label class="form-label">To</label>
+    <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+    <select name="supplier_id" class="form-control">
+      <option value="">All Suppliers</option>
+      {% for s in suppliers %}
+        <option value="{{ s.id }}" {% if selected_supplier == s.id|string %}selected{% endif %}>{{ s.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{{ url_for('reports.purchases') }}" class="btn btn-outline">Clear</a>
+    <a href="{{ url_for('reports.purchases', date_from=date_from, date_to=date_to, supplier_id=selected_supplier, export='csv') }}"
+       class="btn btn-outline">Export CSV</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>Purchase Summary</h3>
+    <div class="kpi-mini">Total Cost: <strong>${{ '%.2f'|format(total_cost) }}</strong> &nbsp;|&nbsp; Orders: <strong>{{ purchases|length }}</strong></div>
+  </div>
+  <div class="card-body p0">
+    {% if purchases %}
+    <table class="table">
+      <thead>
+        <tr><th>ID</th><th>Reference</th><th>Supplier</th><th>Order Date</th><th>Received</th><th>Status</th><th>Total Cost</th></tr>
+      </thead>
+      <tbody>
+        {% for p in purchases %}
+        <tr>
+          <td><a href="{{ url_for('purchases.detail', id=p.id) }}" class="link">#{{ p.id }}</a></td>
+          <td>{{ p.reference_number or '—' }}</td>
+          <td>{{ p.supplier.name if p.supplier else '—' }}</td>
+          <td>{{ p.order_date.strftime('%Y-%m-%d') }}</td>
+          <td>{{ p.received_date.strftime('%Y-%m-%d') if p.received_date else '—' }}</td>
+          <td><span class="badge {% if p.status == 'received' %}badge-success{% else %}badge-warning{% endif %}">{{ p.status|capitalize }}</span></td>
+          <td>${{ '%.2f'|format(p.total_cost) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="6" class="text-right"><strong>Total:</strong></td>
+          <td><strong>${{ '%.2f'|format(total_cost) }}</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+    {% else %}
+      <div class="empty-state"><p>No purchase data for the selected filters.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

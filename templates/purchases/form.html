@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block title %}New Purchase Order{% endblock %}
+{% block page_title %}New Purchase Order{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <form method="POST" id="purchaseForm" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="supplier_id">Supplier</label>
+          <select id="supplier_id" name="supplier_id" class="form-control">
+            <option value="">— Select Supplier —</option>
+            {% for s in suppliers %}
+              <option value="{{ s.id }}">{{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reference_number">Reference Number</label>
+          <input type="text" id="reference_number" name="reference_number" class="form-control"
+                 placeholder="e.g. PO-2024-001">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="notes">Notes</label>
+        <textarea id="notes" name="notes" class="form-control" rows="2"></textarea>
+      </div>
+
+      <!-- Line Items -->
+      <div class="line-items-section">
+        <div class="line-items-header">
+          <h4>Order Items</h4>
+          <button type="button" class="btn btn-sm btn-outline" id="addItemBtn">+ Add Item</button>
+        </div>
+        <div class="line-items-table-wrap">
+          <table class="table line-items-table" id="itemsTable">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Unit Cost ($)</th>
+                <th>Subtotal</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody">
+              <!-- Row template (hidden) -->
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="text-right"><strong>Total:</strong></td>
+                <td><strong id="grandTotal">$0.00</strong></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Create Purchase Order</button>
+        <a href="{{ url_for('purchases.index') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Product data for JS -->
+<script>
+var PRODUCTS = [
+  {% for p in products %}
+  { id: {{ p.id }}, name: {{ p.name | tojson }}, cost: {{ p.cost_price }}, unit: {{ p.unit | tojson }} }{% if not loop.last %},{% endif %}
+  {% endfor %}
+];
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  var rowCount = 0;
+
+  function addRow() {
+    var tbody = document.getElementById('itemsBody');
+    var idx = rowCount++;
+    var opts = PRODUCTS.map(function(p) {
+      return '<option value="' + p.id + '" data-cost="' + p.cost + '">' + p.name + '</option>';
+    }).join('');
+
+    var tr = document.createElement('tr');
+    tr.className = 'item-row';
+    tr.dataset.idx = idx;
+    tr.innerHTML =
+      '<td><select name="product_id_' + idx + '" class="form-control product-select" required>' +
+        '<option value="">— Select Product —</option>' + opts +
+      '</select></td>' +
+      '<td><input type="number" name="quantity_' + idx + '" class="form-control qty-input" value="1" min="1" required></td>' +
+      '<td><input type="number" name="unit_cost_' + idx + '" class="form-control cost-input" value="0.00" min="0" step="0.01" required></td>' +
+      '<td class="subtotal-cell">$0.00</td>' +
+      '<td><button type="button" class="btn btn-sm btn-danger remove-row">✕</button></td>';
+    tbody.appendChild(tr);
+    bindRowEvents(tr);
+    updateTotal();
+  }
+
+  function bindRowEvents(tr) {
+    var sel = tr.querySelector('.product-select');
+    var qty = tr.querySelector('.qty-input');
+    var cost = tr.querySelector('.cost-input');
+
+    sel.addEventListener('change', function() {
+      var opt = sel.options[sel.selectedIndex];
+      if (opt && opt.dataset.cost) {
+        cost.value = parseFloat(opt.dataset.cost).toFixed(2);
+      }
+      updateRow(tr);
+    });
+    qty.addEventListener('input', function() { updateRow(tr); });
+    cost.addEventListener('input', function() { updateRow(tr); });
+
+    tr.querySelector('.remove-row').addEventListener('click', function() {
+      tr.remove();
+      updateTotal();
+    });
+  }
+
+  function updateRow(tr) {
+    var qty = parseFloat(tr.querySelector('.qty-input').value) || 0;
+    var cost = parseFloat(tr.querySelector('.cost-input').value) || 0;
+    var sub = qty * cost;
+    tr.querySelector('.subtotal-cell').textContent = '$' + sub.toFixed(2);
+    updateTotal();
+  }
+
+  function updateTotal() {
+    var rows = document.querySelectorAll('.item-row');
+    var total = 0;
+    rows.forEach(function(tr) {
+      var qty = parseFloat(tr.querySelector('.qty-input').value) || 0;
+      var cost = parseFloat(tr.querySelector('.cost-input').value) || 0;
+      total += qty * cost;
+    });
+    document.getElementById('grandTotal').textContent = '$' + total.toFixed(2);
+  }
+
+  document.getElementById('addItemBtn').addEventListener('click', addRow);
+
+  document.getElementById('purchaseForm').addEventListener('submit', function(e) {
+    var rows = document.querySelectorAll('.item-row');
+    if (rows.length === 0) {
+      e.preventDefault();
+      alert('Please add at least one item.');
+    }
+  });
+
+  // Start with one row
+  addRow();
+})();
+</script>
+{% endblock %}

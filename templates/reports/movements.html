@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Stock Movements Report{% endblock %}
+{% block page_title %}Stock Movements Report{% endblock %}
+
+{% block content %}
+<div class="card filter-bar">
+  <form method="GET" class="filter-form">
+    <label class="form-label">From</label>
+    <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+    <label class="form-label">To</label>
+    <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+    <select name="movement_type" class="form-control">
+      <option value="">All Types</option>
+      {% for t in all_types %}
+        <option value="{{ t }}" {% if selected_type == t %}selected{% endif %}>{{ t.replace('_', ' ') }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{{ url_for('reports.movements') }}" class="btn btn-outline">Clear</a>
+    <a href="{{ url_for('reports.movements', date_from=date_from, date_to=date_to, movement_type=selected_type, export='csv') }}"
+       class="btn btn-outline">Export CSV</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-body p0">
+    {% if movements %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Date/Time</th>
+          <th>Product</th>
+          <th>Type</th>
+          <th>Qty</th>
+          <th>Reference</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in movements %}
+        <tr>
+          <td>{{ m.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ m.product.name }}</td>
+          <td>
+            <span class="badge {% if 'IN' in m.movement_type or m.movement_type == 'INITIAL' %}badge-success{% elif m.movement_type == 'DAMAGED' %}badge-danger{% else %}badge-warning{% endif %}">
+              {{ m.movement_type.replace('_', ' ') }}
+            </span>
+          </td>
+          <td>{{ m.quantity }}</td>
+          <td class="text-muted">{{ m.reference or '—' }}</td>
+          <td class="text-muted">{{ m.note or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state"><p>No movements found for the selected filters.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Sales Report{% endblock %}
+{% block page_title %}Sales Report{% endblock %}
+
+{% block content %}
+<div class="card filter-bar">
+  <form method="GET" class="filter-form">
+    <label class="form-label">From</label>
+    <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+    <label class="form-label">To</label>
+    <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{{ url_for('reports.sales') }}" class="btn btn-outline">Clear</a>
+    <a href="{{ url_for('reports.sales', date_from=date_from, date_to=date_to, export='csv') }}"
+       class="btn btn-outline">Export CSV</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>Sales Summary</h3>
+    <div class="kpi-mini">Total Revenue: <strong>${{ '%.2f'|format(total_revenue) }}</strong> &nbsp;|&nbsp; Transactions: <strong>{{ sales|length }}</strong></div>
+  </div>
+  <div class="card-body p0">
+    {% if sales %}
+    <table class="table">
+      <thead>
+        <tr><th>Invoice</th><th>Date</th><th>Items</th><th>Total Amount</th></tr>
+      </thead>
+      <tbody>
+        {% for s in sales %}
+        <tr>
+          <td><a href="{{ url_for('sales.invoice', id=s.id) }}" class="link">{{ s.invoice_number }}</a></td>
+          <td>{{ s.sale_date.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ s.items|length }}</td>
+          <td><strong>${{ '%.2f'|format(s.total_amount) }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" class="text-right"><strong>Total Revenue:</strong></td>
+          <td><strong>${{ '%.2f'|format(total_revenue) }}</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+    {% else %}
+      <div class="empty-state"><p>No sales data for the selected period.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

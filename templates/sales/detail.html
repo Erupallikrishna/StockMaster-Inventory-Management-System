@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Sale {{ sale.invoice_number }}{% endblock %}
+{% block page_title %}Sale Detail — {{ sale.invoice_number }}{% endblock %}
+{% block header_actions %}
+  <a href="{{ url_for('sales.invoice', id=sale.id) }}" class="btn btn-primary">Print Invoice</a>
+  <a href="{{ url_for('sales.index') }}" class="btn btn-outline">Back</a>
+{% endblock %}
+
+{% block content %}
+<div class="detail-grid">
+  <div class="card">
+    <div class="card-header"><h3>Sale Information</h3></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>Invoice Number</dt><dd><code>{{ sale.invoice_number }}</code></dd>
+        <dt>Date</dt><dd>{{ sale.sale_date.strftime('%Y-%m-%d %H:%M') }}</dd>
+        <dt>Total Amount</dt><dd><strong>${{ '%.2f'|format(sale.total_amount) }}</strong></dd>
+        <dt>Notes</dt><dd>{{ sale.notes or '—' }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Items Sold</h3></div>
+    <div class="card-body p0">
+      <table class="table">
+        <thead>
+          <tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr>
+        </thead>
+        <tbody>
+          {% for item in sale.items %}
+          <tr>
+            <td>{{ item.product.name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ '%.2f'|format(item.unit_price) }}</td>
+            <td>${{ '%.2f'|format(item.subtotal) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3" class="text-right"><strong>Total:</strong></td>
+            <td><strong>${{ '%.2f'|format(sale.total_amount) }}</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

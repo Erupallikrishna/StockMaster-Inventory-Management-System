@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Purchases{% endblock %}
+{% block page_title %}Purchase Orders{% endblock %}
+{% block header_actions %}
+  <a href="{{ url_for('purchases.new') }}" class="btn btn-primary">+ New Purchase Order</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body p0">
+    {% if purchases %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Reference</th>
+          <th>Supplier</th>
+          <th>Order Date</th>
+          <th>Items</th>
+          <th>Total Cost</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in purchases %}
+        <tr>
+          <td class="text-muted">{{ p.id }}</td>
+          <td>{{ p.reference_number or '—' }}</td>
+          <td>{{ p.supplier.name if p.supplier else '—' }}</td>
+          <td>{{ p.order_date.strftime('%Y-%m-%d') }}</td>
+          <td>{{ p.items|length }}</td>
+          <td>${{ '%.2f'|format(p.total_cost) }}</td>
+          <td>
+            <span class="badge {% if p.status == 'received' %}badge-success{% else %}badge-warning{% endif %}">
+              {{ p.status|capitalize }}
+            </span>
+          </td>
+          <td class="actions-cell">
+            <a href="{{ url_for('purchases.detail', id=p.id) }}" class="btn btn-sm btn-outline">View</a>
+            {% if p.status == 'pending' %}
+            <form method="POST" action="{{ url_for('purchases.delete', id=p.id) }}"
+                  style="display:inline"
+                  onsubmit="return confirm('Delete purchase order #{{ p.id }}?')">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state">
+        <p>No purchase orders yet.</p>
+        <a href="{{ url_for('purchases.new') }}" class="btn btn-primary">Create First Purchase Order</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

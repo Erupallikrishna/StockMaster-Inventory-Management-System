@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Adjust Stock{% endblock %}
+{% block page_title %}Stock Adjustment{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-body">
+    <form method="POST" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="product_id">Product <span class="required">*</span></label>
+        <select id="product_id" name="product_id" class="form-control" required>
+          <option value="">— Select Product —</option>
+          {% for p in products %}
+            <option value="{{ p.id }}"
+                    data-stock="{{ p.quantity_in_stock }}"
+                    data-unit="{{ p.unit }}"
+                    {% if form_data.get('product_id') == p.id|string %}selected{% endif %}>
+              {{ p.name }} ({{ p.quantity_in_stock }} {{ p.unit }} in stock)
+            </option>
+          {% endfor %}
+        </select>
+        <small class="form-hint" id="stockHint"></small>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="movement_type">Adjustment Type <span class="required">*</span></label>
+        <select id="movement_type" name="movement_type" class="form-control" required>
+          <option value="">— Select Type —</option>
+          {% for t in movement_types %}
+            <option value="{{ t }}" {% if form_data.get('movement_type') == t %}selected{% endif %}>
+              {{ t.replace('_', ' ') }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="quantity">Quantity <span class="required">*</span></label>
+        <input type="number" id="quantity" name="quantity" class="form-control"
+               value="{{ form_data.get('quantity', '') }}" min="1" step="1" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="note">Reason / Note <span class="required">*</span></label>
+        <textarea id="note" name="note" class="form-control" rows="3"
+                  placeholder="Explain reason for this adjustment...">{{ form_data.get('note', '') }}</textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Adjustment</button>
+        <a href="{{ url_for('inventory.index') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('product_id').addEventListener('change', function() {
+  var opt = this.options[this.selectedIndex];
+  var hint = document.getElementById('stockHint');
+  if (opt && opt.dataset.stock !== undefined) {
+    hint.textContent = 'Current stock: ' + opt.dataset.stock + ' ' + opt.dataset.unit;
+  } else {
+    hint.textContent = '';
+  }
+});
+</script>
+{% endblock %}

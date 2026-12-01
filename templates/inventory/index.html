@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Inventory{% endblock %}
+{% block page_title %}Stock Movement History{% endblock %}
+{% block header_actions %}
+  <a href="{{ url_for('inventory.adjust') }}" class="btn btn-primary">+ Adjust Stock</a>
+{% endblock %}
+
+{% block content %}
+<!-- Filter Bar -->
+<div class="card filter-bar">
+  <form method="GET" class="filter-form">
+    <select name="product_id" class="form-control">
+      <option value="">All Products</option>
+      {% for p in products %}
+        <option value="{{ p.id }}" {% if selected_product == p.id|string %}selected{% endif %}>{{ p.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="movement_type" class="form-control">
+      <option value="">All Types</option>
+      {% for t in all_types %}
+        <option value="{{ t }}" {% if selected_type == t %}selected{% endif %}>{{ t.replace('_', ' ') }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="date_from" class="form-control" value="{{ date_from }}" placeholder="From">
+    <input type="date" name="date_to" class="form-control" value="{{ date_to }}" placeholder="To">
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{{ url_for('inventory.index') }}" class="btn btn-outline">Clear</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-body p0">
+    {% if movements %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Date/Time</th>
+          <th>Product</th>
+          <th>Type</th>
+          <th>Qty</th>
+          <th>Reference</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in movements %}
+        <tr>
+          <td class="text-muted">{{ m.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td><strong>{{ m.product.name }}</strong></td>
+          <td>
+            <span class="badge {% if 'IN' in m.movement_type or m.movement_type == 'INITIAL' %}badge-success{% elif m.movement_type == 'DAMAGED' %}badge-danger{% else %}badge-warning{% endif %}">
+              {{ m.movement_type.replace('_', ' ') }}
+            </span>
+          </td>
+          <td>
+            <span class="{% if 'IN' in m.movement_type or m.movement_type == 'INITIAL' %}text-success{% else %}text-danger{% endif %}">
+              {% if 'IN' in m.movement_type or m.movement_type == 'INITIAL' %}+{% else %}−{% endif %}{{ m.quantity }}
+            </span>
+          </td>
+          <td class="text-muted">{{ m.reference or '—' }}</td>
+          <td class="text-muted">{{ m.note or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state">
+        <p>No stock movements found.</p>
+        {% if selected_product or selected_type or date_from or date_to %}
+          <a href="{{ url_for('inventory.index') }}" class="btn btn-outline">Clear Filters</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

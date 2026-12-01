@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Products{% endblock %}
+{% block page_title %}Products{% endblock %}
+{% block header_actions %}
+  <a href="{{ url_for('products.new') }}" class="btn btn-primary">+ Add Product</a>
+{% endblock %}
+
+{% block content %}
+<!-- Search & Filter -->
+<div class="card filter-bar">
+  <form method="GET" class="filter-form">
+    <input type="text" name="search" class="form-control" placeholder="Search by name or SKU..."
+           value="{{ search }}">
+    <select name="category_id" class="form-control">
+      <option value="">All Categories</option>
+      {% for c in categories %}
+        <option value="{{ c.id }}" {% if category_id == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" class="form-control">
+      <option value="">All Status</option>
+      <option value="in_stock" {% if status_filter == 'in_stock' %}selected{% endif %}>In Stock</option>
+      <option value="low_stock" {% if status_filter == 'low_stock' %}selected{% endif %}>Low Stock</option>
+      <option value="out_of_stock" {% if status_filter == 'out_of_stock' %}selected{% endif %}>Out of Stock</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{{ url_for('products.index') }}" class="btn btn-outline">Clear</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-body p0">
+    {% if products %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>SKU</th>
+          <th>Category</th>
+          <th>Cost</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Unit</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td><strong>{{ p.name }}</strong></td>
+          <td><code>{{ p.sku }}</code></td>
+          <td>{{ p.category.name if p.category else '—' }}</td>
+          <td>${{ '%.2f'|format(p.cost_price) }}</td>
+          <td>${{ '%.2f'|format(p.selling_price) }}</td>
+          <td>
+            {% if p.quantity_in_stock == 0 %}
+              <span class="badge badge-danger">0</span>
+            {% elif p.reorder_level > 0 and p.quantity_in_stock <= p.reorder_level %}
+              <span class="badge badge-warning">{{ p.quantity_in_stock }}</span>
+            {% else %}
+              <span class="badge badge-success">{{ p.quantity_in_stock }}</span>
+            {% endif %}
+          </td>
+          <td>{{ p.unit }}</td>
+          <td>
+            {% if not p.is_active %}
+              <span class="badge badge-muted">Inactive</span>
+            {% elif p.quantity_in_stock == 0 %}
+              <span class="badge badge-danger">Out of Stock</span>
+            {% elif p.reorder_level > 0 and p.quantity_in_stock <= p.reorder_level %}
+              <span class="badge badge-warning">Low Stock</span>
+            {% else %}
+              <span class="badge badge-success">In Stock</span>
+            {% endif %}
+          </td>
+          <td class="actions-cell">
+            <a href="{{ url_for('products.edit', id=p.id) }}" class="btn btn-sm btn-outline">Edit</a>
+            <form method="POST" action="{{ url_for('products.delete', id=p.id) }}"
+                  style="display:inline"
+                  onsubmit="return confirm('Delete product \'{{ p.name }}\'?')">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state">
+        <p>No products found.</p>
+        {% if search or category_id or status_filter %}
+          <a href="{{ url_for('products.index') }}" class="btn btn-outline">Clear Filters</a>
+        {% else %}
+          <a href="{{ url_for('products.new') }}" class="btn btn-primary">Add First Product</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

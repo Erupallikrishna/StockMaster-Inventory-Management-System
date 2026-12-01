@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Sales{% endblock %}
+{% block page_title %}Sales{% endblock %}
+{% block header_actions %}
+  <a href="{{ url_for('sales.new') }}" class="btn btn-primary">+ New Sale</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body p0">
+    {% if sales %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Invoice</th>
+          <th>Date</th>
+          <th>Items</th>
+          <th>Total</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sales %}
+        <tr>
+          <td><code>{{ s.invoice_number }}</code></td>
+          <td>{{ s.sale_date.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ s.items|length }}</td>
+          <td><strong>${{ '%.2f'|format(s.total_amount) }}</strong></td>
+          <td class="actions-cell">
+            <a href="{{ url_for('sales.invoice', id=s.id) }}" class="btn btn-sm btn-primary">Invoice</a>
+            <a href="{{ url_for('sales.detail', id=s.id) }}" class="btn btn-sm btn-outline">Detail</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state">
+        <p>No sales recorded yet.</p>
+        <a href="{{ url_for('sales.new') }}" class="btn btn-primary">Record First Sale</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

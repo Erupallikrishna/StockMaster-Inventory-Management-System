@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Categories{% endblock %}
+{% block page_title %}Categories{% endblock %}
+{% block header_actions %}
+  <a href="{{ url_for('categories.new') }}" class="btn btn-primary">+ Add Category</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body p0">
+    {% if categories %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Products</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat in categories %}
+        <tr>
+          <td class="text-muted">{{ loop.index }}</td>
+          <td><strong>{{ cat.name }}</strong></td>
+          <td class="text-muted">{{ cat.description or '—' }}</td>
+          <td>
+            <span class="badge badge-blue">{{ cat.products|length }}</span>
+          </td>
+          <td class="actions-cell">
+            <a href="{{ url_for('categories.edit', id=cat.id) }}" class="btn btn-sm btn-outline">Edit</a>
+            <form method="POST" action="{{ url_for('categories.delete', id=cat.id) }}"
+                  style="display:inline"
+                  onsubmit="return confirm('Delete category \'{{ cat.name }}\'?')">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state">
+        <p>No categories yet.</p>
+        <a href="{{ url_for('categories.new') }}" class="btn btn-primary">Add First Category</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

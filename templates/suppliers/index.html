@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Suppliers{% endblock %}
+{% block page_title %}Suppliers{% endblock %}
+{% block header_actions %}
+  <a href="{{ url_for('suppliers.new') }}" class="btn btn-primary">+ Add Supplier</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body p0">
+    {% if suppliers %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Contact Person</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Purchases</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in suppliers %}
+        <tr>
+          <td><strong>{{ s.name }}</strong></td>
+          <td>{{ s.contact_person or '—' }}</td>
+          <td>{{ s.phone or '—' }}</td>
+          <td>{{ s.email or '—' }}</td>
+          <td><span class="badge badge-blue">{{ s.purchases|length }}</span></td>
+          <td class="actions-cell">
+            <a href="{{ url_for('suppliers.view', id=s.id) }}" class="btn btn-sm btn-outline">View</a>
+            <a href="{{ url_for('suppliers.edit', id=s.id) }}" class="btn btn-sm btn-outline">Edit</a>
+            <form method="POST" action="{{ url_for('suppliers.delete', id=s.id) }}"
+                  style="display:inline"
+                  onsubmit="return confirm('Delete supplier \'{{ s.name }}\'?')">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state">
+        <p>No suppliers yet.</p>
+        <a href="{{ url_for('suppliers.new') }}" class="btn btn-primary">Add First Supplier</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

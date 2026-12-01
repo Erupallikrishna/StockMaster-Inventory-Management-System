@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Purchase #{{ purchase.id }}{% endblock %}
+{% block page_title %}Purchase Order #{{ purchase.id }}{% endblock %}
+{% block header_actions %}
+  {% if purchase.status == 'pending' %}
+    <form method="POST" action="{{ url_for('purchases.receive', id=purchase.id) }}"
+          onsubmit="return confirm('Mark this purchase as received? Stock will be updated.')">
+      <button type="submit" class="btn btn-success">✓ Mark as Received</button>
+    </form>
+  {% endif %}
+  <a href="{{ url_for('purchases.index') }}" class="btn btn-outline">Back</a>
+{% endblock %}
+
+{% block content %}
+<div class="detail-grid">
+  <div class="card">
+    <div class="card-header"><h3>Order Details</h3></div>
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>Purchase ID</dt><dd>#{{ purchase.id }}</dd>
+        <dt>Reference</dt><dd>{{ purchase.reference_number or '—' }}</dd>
+        <dt>Supplier</dt><dd>{{ purchase.supplier.name if purchase.supplier else '—' }}</dd>
+        <dt>Order Date</dt><dd>{{ purchase.order_date.strftime('%Y-%m-%d %H:%M') }}</dd>
+        <dt>Received Date</dt><dd>{{ purchase.received_date.strftime('%Y-%m-%d %H:%M') if purchase.received_date else '—' }}</dd>
+        <dt>Status</dt>
+        <dd>
+          <span class="badge {% if purchase.status == 'received' %}badge-success{% else %}badge-warning{% endif %}">
+            {{ purchase.status|capitalize }}
+          </span>
+        </dd>
+        <dt>Notes</dt><dd>{{ purchase.notes or '—' }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Order Items</h3></div>
+    <div class="card-body p0">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>SKU</th>
+            <th>Qty Ordered</th>
+            <th>Qty Received</th>
+            <th>Unit Cost</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in purchase.items %}
+          <tr>
+            <td>{{ item.product.name }}</td>
+            <td><code>{{ item.product.sku }}</code></td>
+            <td>{{ item.quantity_ordered }}</td>
+            <td>{{ item.quantity_received }}</td>
+            <td>${{ '%.2f'|format(item.unit_cost) }}</td>
+            <td>${{ '%.2f'|format(item.subtotal) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="5" class="text-right"><strong>Total:</strong></td>
+            <td><strong>${{ '%.2f'|format(purchase.total_cost) }}</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Stock Report{% endblock %}
+{% block page_title %}Stock Report{% endblock %}
+{% block header_actions %}
+  <a href="{{ url_for('reports.stock', export='csv') }}" class="btn btn-outline">Export CSV</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body p0">
+    {% if products %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>SKU</th>
+          <th>Category</th>
+          <th>In Stock</th>
+          <th>Reorder Level</th>
+          <th>Unit</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td><strong>{{ p.name }}</strong></td>
+          <td><code>{{ p.sku }}</code></td>
+          <td>{{ p.category.name if p.category else '—' }}</td>
+          <td>
+            {% if p.quantity_in_stock == 0 %}
+              <span class="badge badge-danger">0</span>
+            {% elif p.reorder_level > 0 and p.quantity_in_stock <= p.reorder_level %}
+              <span class="badge badge-warning">{{ p.quantity_in_stock }}</span>
+            {% else %}
+              <span class="badge badge-success">{{ p.quantity_in_stock }}</span>
+            {% endif %}
+          </td>
+          <td>{{ p.reorder_level }}</td>
+          <td>{{ p.unit }}</td>
+          <td>
+            {% if p.quantity_in_stock == 0 %}
+              <span class="badge badge-danger">Out of Stock</span>
+            {% elif p.reorder_level > 0 and p.quantity_in_stock <= p.reorder_level %}
+              <span class="badge badge-warning">Low Stock</span>
+            {% else %}
+              <span class="badge badge-success">In Stock</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state"><p>No products found.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
